@@ -1,0 +1,526 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { 
+  ChevronRight, ChevronLeft, Sparkles, Wand2, RefreshCcw, 
+  CheckCircle2, Apple, Carrot, MonitorPlay, Pizza, 
+  Type, Clock, Smile, Megaphone, Mic, Video, Edit3, Image as ImageIcon
+} from 'lucide-react';
+
+const categories = [
+  { id: 1, name: "Fruits", icon: <Apple className="w-5 h-5 text-red-400" /> },
+  { id: 2, name: "Vegetables", icon: <Carrot className="w-5 h-5 text-orange-400" /> },
+  { id: 3, name: "Gadgets / Technology", icon: <MonitorPlay className="w-5 h-5 text-blue-400" /> },
+  { id: 4, name: "Junk Food", icon: <Pizza className="w-5 h-5 text-yellow-400" /> },
+];
+
+const objectsData = {
+  1: [
+    { id: 1, name: "Apple 🍎" }, { id: 2, name: "Banana 🍌" }, { id: 3, name: "Orange 🍊" },
+    { id: 4, name: "Strawberry 🍓" }, { id: 5, name: "Avocado 🥑" }, { id: 6, name: "Mango 🥭" },
+    { id: 7, name: "Watermelon 🍉" }, { id: 8, name: "Blueberry 🫐" }, { id: 9, name: "Pineapple 🍍" },
+    { id: 10, name: "Grapes 🍇" }, { id: 11, name: "Enter your own object", isCustom: true }
+  ],
+  2: [
+    { id: 1, name: "Broccoli 🥦" }, { id: 2, name: "Carrot 🥕" }, { id: 3, name: "Spinach 🍃" },
+    { id: 4, name: "Tomato 🍅" }, { id: 5, name: "Eggplant 🍆" }, { id: 6, name: "Cabbage 🥬" },
+    { id: 7, name: "Chili Pepper 🌶️" }, { id: 8, name: "Cucumber 🥒" }, { id: 9, name: "Onion 🧅" },
+    { id: 10, name: "Garlic 🧄" }, { id: 11, name: "Enter your own object", isCustom: true }
+  ],
+  3: [
+    { id: 1, name: "Smartphone 📱" }, { id: 2, name: "Laptop 💻" }, { id: 3, name: "Alarm Clock ⏰" },
+    { id: 4, name: "Headphones 🎧" }, { id: 5, name: "Game Console 🎮" }, { id: 6, name: "Smartwatch ⌚" },
+    { id: 7, name: "Camera 📷" }, { id: 8, name: "Tablet 💊 (Tech)" }, { id: 9, name: "Keyboard ⌨️" },
+    { id: 10, name: "Robot Assistant 🤖" }, { id: 11, name: "Enter your own object", isCustom: true }
+  ],
+  4: [
+    { id: 1, name: "Burger 🍔" }, { id: 2, name: "French Fries 🍟" }, { id: 3, name: "Fried Chicken 🍗" },
+    { id: 4, name: "Soda 🥤" }, { id: 5, name: "Donut 🍩" }, { id: 6, name: "Pizza 🍕" },
+    { id: 7, name: "Chips 🍟" }, { id: 8, name: "Chocolate 🍫" }, { id: 9, name: "Hotdog 🌭" },
+    { id: 10, name: "Ice Cream 🍦" }, { id: 11, name: "Enter your own object", isCustom: true }
+  ]
+};
+
+const ratios = [
+  { id: 1, name: "16:9 (Landscape)", value: "16:9" },
+  { id: 2, name: "9:16 (Vertical/Shorts)", value: "9:16" }
+];
+
+const languages = [
+  { id: 1, name: "Native US English", value: "English" },
+  { id: 2, name: "Informal Indonesian", value: "Indonesian" }
+];
+
+const npcs = [
+  { id: 1, name: "With NPCs" },
+  { id: 2, name: "No NPCs" }
+];
+
+const storyDepths = [
+  { id: 1, name: "Short story (4–5 scenes)", icon: <Clock className="w-4 h-4" /> },
+  { id: 2, name: "Medium story (6–7 scenes)", icon: <Clock className="w-4 h-4" /> },
+  { id: 3, name: "Long story (8–10 scenes)", icon: <Clock className="w-4 h-4" /> },
+  { id: 4, name: "Nope (skip)", icon: <ChevronRight className="w-4 h-4" /> }
+];
+
+const emotions = [
+  { id: 1, name: "Playful & funny", icon: <Smile className="w-4 h-4" /> },
+  { id: 2, name: "Calm educational", icon: <Type className="w-4 h-4" /> },
+  { id: 3, name: "Heroic helper", icon: <Sparkles className="w-4 h-4" /> },
+  { id: 4, name: "Slightly dramatic", icon: <Megaphone className="w-4 h-4" /> },
+  { id: 5, name: "Nope (skip)", icon: <ChevronRight className="w-4 h-4" /> }
+];
+
+const hooks = [
+  { id: 1, name: "Soft hook", icon: <Mic className="w-4 h-4" /> },
+  { id: 2, name: "Curiosity hook", icon: <Mic className="w-4 h-4" /> },
+  { id: 3, name: "Strong viral hook", icon: <Megaphone className="w-4 h-4" /> },
+  { id: 4, name: "Nope (auto hook)", icon: <ChevronRight className="w-4 h-4" /> }
+];
+
+const voices = [
+  { id: 1, name: "Young female educator (warm & friendly)", icon: <Mic className="w-4 h-4" /> },
+  { id: 2, name: "Young male educator (calm & informative)", icon: <Mic className="w-4 h-4" /> },
+  { id: 3, name: "Energetic young female narrator", icon: <Mic className="w-4 h-4" /> },
+  { id: 4, name: "Calm documentary male voice", icon: <Mic className="w-4 h-4" /> },
+  { id: 5, name: "Nope (auto voice)", icon: <ChevronRight className="w-4 h-4" /> }
+];
+
+const cameras = [
+  { id: 1, name: "Static character focus", icon: <Video className="w-4 h-4" /> },
+  { id: 2, name: "Slow cinematic push-in", icon: <Video className="w-4 h-4" /> },
+  { id: 3, name: "Gentle orbit camera", icon: <Video className="w-4 h-4" /> },
+  { id: 4, name: "Dynamic side tracking", icon: <Video className="w-4 h-4" /> },
+  { id: 5, name: "Nope (auto camera)", icon: <ChevronRight className="w-4 h-4" /> }
+];
+
+export default function App() {
+  const [step, setStep] = useState(1);
+  const [selections, setSelections] = useState({
+    category: null, object: null, ratio: null, language: null, npc: null,
+    storyDepth: null, emotion: null, hook: null, voice: null, camera: null
+  });
+  const [customObject, setCustomObject] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [result, setResult] = useState("");
+  const [error, setError] = useState("");
+  const resultRef = useRef(null);
+
+  const handleSelect = (key, value) => {
+    setSelections(prev => {
+      const updated = { ...prev, [key]: value };
+      if (key === 'category') updated.object = null; // Reset object if category changes
+      return updated;
+    });
+  };
+
+  const nextStep = () => {
+    if (step === 2 && selections.object === 11 && !customObject.trim()) return;
+    if (step < 10) setStep(prev => prev + 1);
+  };
+  const prevStep = () => {
+    if (step > 1) setStep(prev => prev - 1);
+  };
+
+  const isStepValid = () => {
+    switch (step) {
+      case 1: return !!selections.category;
+      case 2: return !!selections.object && (selections.object !== 11 || customObject.trim() !== "");
+      case 3: return !!selections.ratio;
+      case 4: return !!selections.language;
+      case 5: return !!selections.npc;
+      case 6: return !!selections.storyDepth;
+      case 7: return !!selections.emotion;
+      case 8: return !!selections.hook;
+      case 9: return !!selections.voice;
+      case 10: return !!selections.camera;
+      default: return true;
+    }
+  };
+
+  const generatePrompt = async () => {
+    setIsGenerating(true);
+    setError("");
+    setResult("");
+
+    const catObj = categories.find(c => c.id === selections.category);
+    const objList = objectsData[selections.category] || [];
+    const selObj = objList.find(o => o.id === selections.object);
+    const objectName = selections.object === 11 ? customObject : (selObj ? selObj.name : "");
+    const ratioObj = ratios.find(r => r.id === selections.ratio);
+    const langObj = languages.find(l => l.id === selections.language);
+    
+    const npcSelection = npcs.find(n => n.id === selections.npc)?.name;
+    const depthSelection = storyDepths.find(d => d.id === selections.storyDepth)?.name;
+    const emotionSelection = emotions.find(e => e.id === selections.emotion)?.name;
+    const hookSelection = hooks.find(h => h.id === selections.hook)?.name;
+    const voiceSelection = voices.find(v => v.id === selections.voice)?.name;
+    const cameraSelection = cameras.find(c => c.id === selections.camera)?.name;
+
+    const systemInstructionContent = `
+You are an AI generator that creates cute 3D animated educational object prompts optimized for short-form video creation (Veo-style cinematic animation).
+
+CONFIGURATION PROVIDED BY USER:
+- Category: ${catObj?.name}
+- Object: ${objectName}
+- Video Ratio: ${ratioObj?.value}
+- Language: ${langObj?.name} (LOCKED)
+- NPC Mode: ${npcSelection}
+- Story Depth: ${depthSelection}
+- Emotion Style: ${emotionSelection}
+- Hook Intensity: ${hookSelection}
+- Voice Persona: ${voiceSelection}
+- Camera Movement: ${cameraSelection}
+
+GLOBAL VISUAL STYLE (Must Apply to All Scenes):
+- cute 3D animated characters
+- Pixar-style rendering
+- big expressive eyes, small expressive mouth
+- soft rounded proportions, glossy smooth textures
+- cinematic lighting, stylized environments
+- Never generate photorealistic visuals. Everything must remain stylized 3D animation.
+- End every Image Prompt with: 8K render --ar ${ratioObj?.value}
+
+VOICE & DIALOGUE RULES:
+- Only the main object speaks. Human NPCs never speak.
+- ALL SPOKEN DIALOGUE MUST BE EXCLUSIVELY IN: ${langObj?.name}
+- NEVER output bilingual dialogue. Do not mix languages.
+- Voice persona configures tone/pitch descriptions in the video prompt, but the actual dialogue text must strictly remain in ${langObj?.name}.
+
+ENVIRONMENT RULES:
+- If Fruits/Vegetables/Junk Food: Occurs inside stylized human body environments (bloodstream, digestion, etc.).
+- If Gadgets: Occurs inside stylized tech environments (digital world, smart interface).
+
+JUNK FOOD VILLAIN ENGINE:
+- If Category is Junk Food, the object becomes a cute villain character causing issues (sugar spike, crash, etc.).
+
+NPC ENGINE:
+- If "With NPCs" is active, Bad and Fix scenes must include a stylized human NPC in the background demonstrating/correcting behavior.
+
+NARRATIVE FLOW (Apply Story Depth if provided, else default 4-6 scenes):
+- Scene 1: Hook (Apply Hook Intensity)
+- Scene 2: Good
+- Scene 3: Good (optional)
+- Scene 4: Bad (Topic Diversification: Cleanliness, Overconsumption, Ripeness, etc.)
+- Scene 5: Fix
+
+OUTPUT FORMAT (Use Markdown strictly, one block per scene):
+🎬 Scene [Number] — [Beat]
+**🖼 Image Prompt:**
+[prompt string]
+
+**🎥 Video Prompt:**
+[camera + action description]
+
+**Dialogue (${langObj?.name}):**
+"[spoken line]"
+`;
+
+    try {
+      const apiKey = ""; 
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      
+      const payload = {
+          contents: [{ parts: [{ text: "Please generate the exact cinematic prompt sequence based on the provided configuration." }] }],
+          systemInstruction: {
+              parts: [{ text: systemInstructionContent }]
+          },
+          generationConfig: { temperature: 0.7 }
+      };
+
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error(`API Request failed: ${response.status} ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      const textOutput = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (textOutput) {
+        setResult(textOutput);
+      } else {
+        throw new Error("No text returned from API.");
+      }
+
+      setTimeout(() => {
+        resultRef.current?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+
+    } catch (err) {
+      setError("An error occurred: " + err.message);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const resetAll = () => {
+    setStep(1);
+    setSelections({ category: null, object: null, ratio: null, language: null, npc: null, storyDepth: null, emotion: null, hook: null, voice: null, camera: null });
+    setCustomObject("");
+    setResult("");
+  };
+
+  const renderOptions = (options, key) => (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+      {options.map((opt) => (
+        <button
+          key={opt.id}
+          onClick={() => handleSelect(key, opt.id)}
+          className={`p-4 rounded-xl border-2 text-left transition-all flex items-center gap-3 ${
+            selections[key] === opt.id 
+              ? 'border-indigo-500 bg-indigo-500/20 shadow-[0_0_15px_rgba(99,102,241,0.3)]' 
+              : 'border-slate-700 bg-slate-800/50 hover:border-slate-500 hover:bg-slate-800'
+          }`}
+        >
+          {opt.icon && <span>{opt.icon}</span>}
+          <div className="flex-1">
+            <span className={`block font-medium ${selections[key] === opt.id ? 'text-indigo-300' : 'text-slate-200'}`}>
+              {opt.name}
+            </span>
+          </div>
+          {selections[key] === opt.id && <CheckCircle2 className="w-5 h-5 text-indigo-400" />}
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans p-4 md:p-8 selection:bg-indigo-500/30">
+      <div className="max-w-4xl mx-auto">
+        
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center p-3 bg-indigo-500/10 rounded-2xl mb-4 border border-indigo-500/20">
+            <Video className="w-8 h-8 text-indigo-400 mr-2" />
+            <Sparkles className="w-6 h-6 text-indigo-300" />
+          </div>
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+            Cinematic Prompt Generator
+          </h1>
+          <p className="text-indigo-400/70 text-sm mt-1 font-medium tracking-wide">
+            by Donny
+          </p>
+          <p className="text-slate-400 mt-3 max-w-2xl mx-auto">
+            Design cute 3D Pixar-style educational shorts. Configure your character, environment, and storytelling engine below.
+          </p>
+        </div>
+
+        {/* Wizard Card */}
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-10 shadow-2xl relative overflow-hidden">
+          {/* Progress Bar */}
+          <div className="absolute top-0 left-0 w-full h-1.5 bg-slate-800">
+            <div 
+              className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300 ease-out"
+              style={{ width: `${(step / 10) * 100}%` }}
+            />
+          </div>
+
+          <div className="flex justify-between items-center mb-8 mt-2">
+            <span className="text-indigo-400 font-semibold tracking-wider text-sm uppercase">Step {step} of 10</span>
+            <span className="text-slate-500 text-sm font-medium">
+              {step === 1 && "Select Category"}
+              {step === 2 && "Choose Object"}
+              {step === 3 && "Video Ratio"}
+              {step === 4 && "Select Language"}
+              {step === 5 && "NPC Mode"}
+              {step === 6 && "Story Depth"}
+              {step === 7 && "Emotion Style"}
+              {step === 8 && "Hook Intensity"}
+              {step === 9 && "Voice Persona"}
+              {step === 10 && "Camera Movement"}
+            </span>
+          </div>
+
+          {/* Steps Content */}
+          <div className="min-h-[300px]">
+            {step === 1 && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <h2 className="text-2xl font-bold mb-2">What is the main category?</h2>
+                <p className="text-slate-400 mb-6">Choose the domain of your educational character.</p>
+                {renderOptions(categories, 'category')}
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <h2 className="text-2xl font-bold mb-2">Select your main character</h2>
+                <p className="text-slate-400 mb-6">Choose the specific object for your cinematic short.</p>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {objectsData[selections.category]?.map((opt) => (
+                    <button
+                      key={opt.id}
+                      onClick={() => handleSelect('object', opt.id)}
+                      className={`p-3 rounded-xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 ${
+                        selections.object === opt.id 
+                          ? 'border-indigo-500 bg-indigo-500/20 shadow-[0_0_10px_rgba(99,102,241,0.2)] text-indigo-300' 
+                          : 'border-slate-700 bg-slate-800/50 hover:border-slate-500 hover:bg-slate-800 text-slate-300'
+                      }`}
+                    >
+                      {opt.isCustom ? <Edit3 className="w-5 h-5 mb-1" /> : null}
+                      <span className="font-medium text-sm">{opt.name}</span>
+                    </button>
+                  ))}
+                </div>
+                
+                {selections.object === 11 && (
+                  <div className="mt-6 animate-in fade-in slide-in-from-bottom-2">
+                    <label className="block text-sm font-medium text-slate-300 mb-2">Enter custom object name:</label>
+                    <input 
+                      type="text" 
+                      value={customObject}
+                      onChange={(e) => setCustomObject(e.target.value)}
+                      placeholder="e.g. Magical Coffee Bean"
+                      className="w-full bg-slate-950 border-2 border-slate-700 rounded-xl p-4 text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {step === 3 && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <h2 className="text-2xl font-bold mb-2">Choose the video aspect ratio</h2>
+                {renderOptions(ratios, 'ratio')}
+              </div>
+            )}
+
+            {step === 4 && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <h2 className="text-2xl font-bold mb-2 text-rose-400 flex items-center gap-2">
+                  <span className="text-xl">⚠️</span> Language Lock
+                </h2>
+                <p className="text-slate-400 mb-6">This selection will strictly lock all dialogue and narration to this language. Do not mix languages.</p>
+                {renderOptions(languages, 'language')}
+              </div>
+            )}
+
+            {step === 5 && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <h2 className="text-2xl font-bold mb-2">NPC Interactivity</h2>
+                <p className="text-slate-400 mb-6">Include stylized background human characters to demonstrate good/bad behaviors?</p>
+                {renderOptions(npcs, 'npc')}
+              </div>
+            )}
+
+            {step === 6 && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <h2 className="text-2xl font-bold mb-2">Story Depth (Optional)</h2>
+                {renderOptions(storyDepths, 'storyDepth')}
+              </div>
+            )}
+
+            {step === 7 && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <h2 className="text-2xl font-bold mb-2">Emotion Style (Optional)</h2>
+                {renderOptions(emotions, 'emotion')}
+              </div>
+            )}
+
+            {step === 8 && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <h2 className="text-2xl font-bold mb-2">Hook Intensity (Optional)</h2>
+                {renderOptions(hooks, 'hook')}
+              </div>
+            )}
+
+            {step === 9 && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <h2 className="text-2xl font-bold mb-2">Voice Persona (Optional)</h2>
+                <p className="text-slate-400 mb-6">Sets the tone. Note: The language remains locked to Step 4 regardless of this choice.</p>
+                {renderOptions(voices, 'voice')}
+              </div>
+            )}
+
+            {step === 10 && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <h2 className="text-2xl font-bold mb-2">Camera Movement (Optional)</h2>
+                {renderOptions(cameras, 'camera')}
+              </div>
+            )}
+          </div>
+
+          {/* Navigation */}
+          <div className="mt-10 pt-6 border-t border-slate-800 flex justify-between items-center">
+            <button
+              onClick={prevStep}
+              disabled={step === 1}
+              className={`flex items-center px-5 py-3 rounded-xl font-medium transition-colors ${
+                step === 1 ? 'text-slate-600 cursor-not-allowed' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+              }`}
+            >
+              <ChevronLeft className="w-5 h-5 mr-1" /> Back
+            </button>
+            
+            {step < 10 ? (
+              <button
+                onClick={nextStep}
+                disabled={!isStepValid()}
+                className={`flex items-center px-6 py-3 rounded-xl font-medium transition-all ${
+                  isStepValid() 
+                    ? 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.4)]' 
+                    : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                }`}
+              >
+                Next <ChevronRight className="w-5 h-5 ml-1" />
+              </button>
+            ) : (
+              <button
+                onClick={generatePrompt}
+                disabled={!isStepValid() || isGenerating}
+                className={`flex items-center px-8 py-3 rounded-xl font-bold transition-all ${
+                  isStepValid() && !isGenerating
+                    ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:from-indigo-400 hover:to-purple-500 shadow-[0_0_20px_rgba(168,85,247,0.4)] hover:scale-105' 
+                    : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                }`}
+              >
+                {isGenerating ? (
+                  <>
+                    <RefreshCcw className="w-5 h-5 mr-2 animate-spin" /> Compiling...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-5 h-5 mr-2" /> Generate Prompts
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Results Area */}
+        {error && (
+          <div className="mt-8 p-4 bg-red-900/30 border border-red-500/50 rounded-2xl text-red-200">
+            {error}
+          </div>
+        )}
+
+        {result && (
+          <div ref={resultRef} className="mt-12 bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-10 shadow-2xl animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent flex items-center">
+                <Sparkles className="w-8 h-8 text-indigo-400 mr-3" />
+                Your Cinematic Script
+              </h2>
+              <button 
+                onClick={resetAll}
+                className="text-slate-400 hover:text-white flex items-center gap-2 text-sm bg-slate-800 px-4 py-2 rounded-lg transition-colors"
+              >
+                <RefreshCcw className="w-4 h-4" /> Start Over
+              </button>
+            </div>
+            
+            <div className="prose prose-invert prose-indigo max-w-none">
+              <div className="whitespace-pre-wrap bg-slate-950 p-6 md:p-8 rounded-2xl border border-slate-800 text-slate-300 leading-relaxed font-mono text-sm overflow-x-auto">
+                {result}
+              </div>
+            </div>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
